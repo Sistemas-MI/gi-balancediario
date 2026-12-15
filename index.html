@@ -1096,8 +1096,8 @@
   /* El rol lector no debe ver, en Balance Mensual, "Ingresos
      imprevistos" ni "Traspasos entre compañías" (Desglose sí lo ve,
      de solo lectura) */
-  body.modo-lector #imprevistosCard,
-  body.modo-lector #traspasosCard { display: none !important; }
+  body.modo-lector:not(.modo-account) #imprevistosCard,
+  body.modo-lector:not(.modo-account) #traspasosCard { display: none !important; }
 
   /* ══════════════════════════════════════════
      ROL EDITOR (modo-editor)
@@ -6062,7 +6062,7 @@ const EMPRESAS_PERMITIDAS_POR_ROL = {
 // Roles que NUNCA pueden editar nada (solo lectura, con distintos
 // niveles de qué pueden VER). Se usa tanto para el bloqueo estructural
 // de guardado como para el CSS.
-const ROLES_SOLO_LECTURA = ['lector', 'user', 'patricio', 'wh', 'is', 'mi', 'bc', 'editor'];
+const ROLES_SOLO_LECTURA = ['lector', 'account', 'user', 'patricio', 'wh', 'is', 'mi', 'bc', 'editor'];
 function esRolSoloLectura(rol) {
   return ROLES_SOLO_LECTURA.includes(rol);
 }
@@ -6082,7 +6082,12 @@ function restringirSelectorEmpresas(rol) {
 // Aplicar modo lector si el rol lo requiere
 function aplicarRol(rol) {
   // modo-lector: puede ver todo pero no editar nada.
-  document.body.classList.toggle('modo-lector', rol === 'lector');
+  // "account" = igual que admin en lo que VE (todas las empresas, tabs y
+  // secciones, incluido el Balance de Ventas), pero sin editar nada:
+  // reutiliza el bloqueo de edición de modo-lector y solo se salta sus
+  // ocultaciones (ver body.modo-lector:not(.modo-account)).
+  document.body.classList.toggle('modo-lector', rol === 'lector' || rol === 'account');
+  document.body.classList.toggle('modo-account', rol === 'account');
   // modo-user: ahora ve todo igual que modo-lector (todas las empresas,
   // todos los tabs y secciones, incluida Situación de crédito), sin
   // poder editar nada. Única diferencia con lector: no ve el tab
@@ -6115,7 +6120,7 @@ function aplicarRol(rol) {
   // esté en ROLES_SOLO_LECTURA — lector/user/editor/patricio/wh/is/mi/
   // bc — no lo ve). Si alguien pierde el acceso mientras lo tenía
   // activo (p. ej. cambia de sesión), se apaga el modo de una vez.
-  const esAdminParaVentas = !esRolSoloLectura(rol);
+  const esAdminParaVentas = !esRolSoloLectura(rol) || rol === 'account';
   document.body.classList.toggle('sin-acceso-ventas', !esAdminParaVentas);
   if (!esAdminParaVentas && modoVentas) {
     modoVentas = false;
