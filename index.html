@@ -1094,11 +1094,10 @@
   body.modo-lector .btn-editar-evento { display: none !important; }
 
   /* El rol lector no debe ver, en Balance Mensual, "Ingresos
-     imprevistos" ni "Traspasos entre compañías" */
+     imprevistos" ni "Traspasos entre compañías" (Desglose sí lo ve,
+     de solo lectura) */
   body.modo-lector #imprevistosCard,
-  body.modo-lector #traspasosCard,
-  body.modo-lector #desgloseCardFlujo,
-  body.modo-lector #desgloseCardVenta { display: none !important; }
+  body.modo-lector #traspasosCard { display: none !important; }
 
   /* ══════════════════════════════════════════
      ROL EDITOR (modo-editor)
@@ -1195,8 +1194,8 @@
 
   /* ══════════════════════════════════════════
      ROLES DE VISTA ACOTADA (modo-vista-acotada):
-     especial, wh, is, mi.
-     Los cuatro comparten EXACTAMENTE las mismas
+     wh, is, mi, bc (y patricio).
+     Todos comparten EXACTAMENTE las mismas
      restricciones de contenido — lo único que
      cambia entre ellos es QUÉ empresa(s) les toca
      ver, y eso se resuelve por JS en aplicarRol()/
@@ -1232,7 +1231,7 @@
   body.modo-vista-acotada .btn-registrar-evento,
   body.modo-vista-acotada .btn-editar-evento { display: none !important; }
 
-  /* Tabs que NO puede ver ninguno de estos 4 roles en ninguna empresa
+  /* Tabs que NO puede ver ninguno de estos roles en ninguna empresa
      (mismo recorte que modo-user: solo se queda con "Balance Mensual") */
   body.modo-vista-acotada #tabWHVendedores,
   body.modo-vista-acotada #tabWHAcumulado,
@@ -1251,79 +1250,13 @@
   body.modo-vista-acotada #tabGrupoSaldos,
   body.modo-vista-acotada #tabGrupoCreditos { display: none !important; }
 
-  /* Excepción puntual: el rol "especial" sí puede ver el tab "Créditos"
-     en Unveil, en Warehouse Rentals (nmh_baja_sur) y en el dashboard de
-     Grupo Idirin — el resto de las restricciones de vista-acotada de
-     arriba se mantienen igual. Misma especificidad que la regla general
-     (body + 1 clase + 1 id); al ir después en el CSS, gana para
-     "modo-especial" sin tocar esa regla. */
-  body.modo-especial #tabUnveilCreditos,
-  body.modo-especial #tabGenericoCreditos,
-  body.modo-especial #tabGrupoCreditos { display: inline-block !important; }
-
   /* Excepción puntual: el rol "wh" sí puede ver el tab "Vendedores"
      (Cobrado por vendedor) en Warehouse Rentals, además de "Balance
      Mensual" — de solo lectura, igual que el resto de vista-acotada:
      [contenteditable] sigue bloqueado por la regla general de arriba
      (body.modo-vista-acotada [contenteditable]), así que aquí solo se
-     restaura la visibilidad del tab. Misma especificidad/patrón que la
-     excepción de "especial" con Créditos. */
+     restaura la visibilidad del tab. */
   body.modo-wh #tabWHVendedores { display: inline-block !important; }
-
-  /* Además, dentro de Créditos: el rol "especial" sí puede crear y
-     editar "Registro mensual" (Parte B) — "Líneas de crédito" (Parte A)
-     se queda de solo lectura para este rol, igual que el resto de
-     vista-acotada. Mismo criterio de especificidad que arriba: mismo
-     selector base que la regla general, va después → gana. */
-  body.modo-especial .btn-agregar-registro-linea {
-    display: flex !important;
-    pointer-events: auto !important;
-  }
-  body.modo-especial .registros-mensuales-linea-cont [contenteditable] {
-    pointer-events: auto !important;
-    cursor: text !important;
-    -webkit-user-modify: read-write !important;
-  }
-  body.modo-especial .registros-mensuales-linea-cont [contenteditable]:focus {
-    background: rgba(92,46,26,.05) !important;
-  }
-  body.modo-especial .registros-mensuales-linea-cont .credito-row-remove {
-    display: flex !important;
-    pointer-events: auto !important;
-  }
-
-  /* Saldos: el rol "especial" sí ve el tab en Unveil, NMH Baja Sur y
-     Warehouse Rentals, y puede dar de alta/borrar cuentas — el texto ya
-     quedó habilitado arriba vía actualizarEditabilidadGlobal()
-     (excepción "debeBloquearSaldos" en el JS), aquí solo hace falta
-     mostrar el tab y los botones de +/×. */
-  body.modo-especial #tabUnveilSaldos,
-  body.modo-especial #tabWHSaldos,
-  body.modo-especial #tabGenericoSaldos { display: inline-block !important; }
-  body.modo-especial #btnAgregarSaldo {
-    display: flex !important;
-    pointer-events: auto !important;
-  }
-  body.modo-especial .saldos-fila-remove {
-    display: flex !important;
-    pointer-events: auto !important;
-  }
-  /* Esto era lo que faltaba: aunque el campo ya tuviera
-     contenteditable="true" por dentro (ver actualizarEditabilidadGlobal
-     / debeBloquearSaldos), la regla general de arriba
-     (body.modo-vista-acotada [contenteditable]) igual le pone
-     pointer-events:none — el atributo [contenteditable] se selecciona
-     por PRESENCIA, no por su valor, así que aplicaba sin importar que
-     dijera "true". Sin esto, el clic simplemente no hacía nada. */
-  body.modo-especial #panelSaldos [contenteditable] {
-    pointer-events: auto !important;
-    cursor: text !important;
-    outline: none !important;
-    -webkit-user-modify: read-write !important;
-  }
-  body.modo-especial #panelSaldos [contenteditable]:focus {
-    background: rgba(92,46,26,.05) !important;
-  }
 
   /* Botones de UI que no aplican para estos roles */
   body.modo-vista-acotada .btn-cerrar-mes,
@@ -1345,9 +1278,9 @@
   body.modo-vista-acotada #creditoSeccionHeader,
   body.modo-vista-acotada #creditoTarjetasCont { display: none !important; }
 
-  /* Único caso especial dentro de vista-acotada: el rol "patricio" es
-     igual que "especial" en todo (mismas empresas permitidas, mismas
-     restricciones de arriba) EXCEPTO que sí puede ver "Desglose" en
+  /* Único caso especial dentro de vista-acotada: el rol "patricio" ve
+     las mismas restricciones de arriba (Unveil, NMH Baja Sur y Grupo)
+     EXCEPTO que sí puede ver "Desglose" en
      todas sus empresas. Misma especificidad que la regla de arriba
      (body + 1 clase + 1 id) — al ir después en el CSS, gana para
      "modo-patricio" sin tener que tocar la regla general. */
@@ -3212,14 +3145,6 @@
   body.modo-vista-acotada select.saldos-col-moneda {
     pointer-events: none !important;
     cursor: default !important;
-  }
-  /* El "select" de Moneda tiene su propia regla aparte (arriba) que
-     también le quita el clic — no la cubre la regla de [contenteditable]
-     de más abajo porque un <select> no es contenteditable. Mismo
-     motivo, misma excepción puntual para "especial". */
-  body.modo-especial #panelSaldos select.saldos-col-moneda {
-    pointer-events: auto !important;
-    cursor: pointer !important;
   }
   .saldos-col-cuenta  { width: 140px; flex: 0 0 140px; color: var(--suave); }
   .saldos-col-dolares {
@@ -5844,6 +5769,29 @@ function periodoKey() { return `${periodoAnio}_${String(periodoMes).padStart(2,'
 // ── Usuario en sesión ──
 let sesionUsuario = null; // { id, nombre, usuario, rol }
 
+// Superadmin: mismo acceso que admin, pero SIN el bloqueo de meses
+// anteriores — puede seguir capturando/editando cualquier mes pasado
+// (con todos sus cálculos). Todas las comprobaciones de "mes pasado /
+// mes cerrado" del sistema pasan por esta función.
+function esSuperadmin() {
+  return !!(sesionUsuario && sesionUsuario.rol === 'superadmin');
+}
+
+// Marca de la última edición manual en el Desglose/Vendedores. Sirve para
+// que, en un mes cerrado, el superadmin solo guarde Meta/Cobrado/Por
+// cobrar cuando REALMENTE edita algo — nunca por solo abrir el mes.
+let ultimaEdicionManualTs = 0;
+['input', 'click'].forEach(tipo => {
+  document.addEventListener(tipo, e => {
+    try {
+      if (e.target && e.target.closest && e.target.closest('.desglose-row, .desglose-card, .wh-v-monto, .modal-overlay')) {
+        ultimaEdicionManualTs = Date.now();
+      }
+    } catch (err) { /* nada */ }
+  }, true);
+});
+function edicionManualReciente() { return Date.now() - ultimaEdicionManualTs < 10000; }
+
 // ═══════════════════════════════════════════════════
 // HELPERS
 // ═══════════════════════════════════════════════════
@@ -6092,7 +6040,7 @@ async function cerrarSesion() {
 // Empresas permitidas por rol, para los roles de "vista acotada" (solo
 // ven el Dashboard de Grupo Idirin + la(s) empresa(s) que les toca, y
 // dentro de Balance Mensual solo hasta "Resumen de posición"):
-//   especial → Dashboard + UNVEIL + NMH Baja Sur (warehouse_rentals)
+//   patricio → Dashboard + UNVEIL + NMH Baja Sur (warehouse_rentals)
 //   wh       → Dashboard + NMH Baja Sur (warehouse_rentals)
 //   is       → Dashboard + Idirin Sobera (idirin_sobera)
 //   mi       → Dashboard + UNVEIL (unveil)
@@ -6103,8 +6051,7 @@ const EMPRESAS_PERMITIDAS_POR_ROL = {
   // 'warehouse_rentals' y 'nmh_baja_sur' son dos empresas DISTINTAS con
   // nombres visuales cruzados (warehouse_rentals se muestra como "NMH
   // Baja Sur"; nmh_baja_sur se muestra como "Warehouse Rentals" — ver
-  // el <select> de empresas). "especial" ve las dos a propósito.
-  especial: ['grupo_idirin', 'unveil', 'warehouse_rentals', 'nmh_baja_sur'],
+  // el <select> de empresas).
   patricio: ['grupo_idirin', 'unveil', 'warehouse_rentals'],
   wh:       ['grupo_idirin', 'warehouse_rentals'],
   is:       ['grupo_idirin', 'idirin_sobera'],
@@ -6115,7 +6062,7 @@ const EMPRESAS_PERMITIDAS_POR_ROL = {
 // Roles que NUNCA pueden editar nada (solo lectura, con distintos
 // niveles de qué pueden VER). Se usa tanto para el bloqueo estructural
 // de guardado como para el CSS.
-const ROLES_SOLO_LECTURA = ['lector', 'user', 'especial', 'patricio', 'wh', 'is', 'mi', 'bc', 'editor'];
+const ROLES_SOLO_LECTURA = ['lector', 'user', 'patricio', 'wh', 'is', 'mi', 'bc', 'editor'];
 function esRolSoloLectura(rol) {
   return ROLES_SOLO_LECTURA.includes(rol);
 }
@@ -6141,7 +6088,7 @@ function aplicarRol(rol) {
   // poder editar nada. Única diferencia con lector: no ve el tab
   // "Saldos" en ninguna empresa.
   document.body.classList.toggle('modo-user', rol === 'user');
-  // modo-especial / modo-patricio / modo-wh / modo-is / modo-mi / modo-bc:
+  // modo-patricio / modo-wh / modo-is / modo-mi / modo-bc:
   // cada uno solo ve el Dashboard (Grupo Idirin) y su(s) empresa(s)
   // correspondiente(s) (ver EMPRESAS_PERMITIDAS_POR_ROL), y dentro de
   // Balance Mensual solo "Avance hacia la meta mensual" y "Resumen de
@@ -6149,11 +6096,9 @@ function aplicarRol(rol) {
   // ataque ni Situación de crédito. Tampoco pueden editar nada. Comparten
   // exactamente las mismas reglas de CSS a través de la clase común
   // "modo-vista-acotada". ÚNICA diferencia de "modo-patricio" respecto a
-  // "modo-especial" (mismas empresas permitidas, mismo todo lo demás):
-  // SÍ ve la tarjeta "Desglose" en todas sus empresas — ver el override
+  // los demás roles de vista acotada: SÍ ve la tarjeta "Desglose" en todas sus empresas — ver el override
   // puntual en el CSS, justo debajo del bloque general de
   // modo-vista-acotada.
-  document.body.classList.toggle('modo-especial', rol === 'especial');
   document.body.classList.toggle('modo-patricio', rol === 'patricio');
   document.body.classList.toggle('modo-wh', rol === 'wh');
   document.body.classList.toggle('modo-is', rol === 'is');
@@ -6167,7 +6112,7 @@ function aplicarRol(rol) {
   restringirSelectorEmpresas(rol);
 
   // BALANCE DE VENTAS: switch exclusivo de admin (cualquier rol que
-  // esté en ROLES_SOLO_LECTURA — lector/user/editor/especial/wh/is/mi/
+  // esté en ROLES_SOLO_LECTURA — lector/user/editor/patricio/wh/is/mi/
   // bc — no lo ve). Si alguien pierde el acceso mientras lo tenía
   // activo (p. ej. cambia de sesión), se apaga el modo de una vez.
   const esAdminParaVentas = !esRolSoloLectura(rol);
@@ -6199,11 +6144,11 @@ function aplicarRol(rol) {
 function actualizarEditabilidadGlobal() {
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   const esLector       = document.body.classList.contains('modo-lector');
   const esUser         = document.body.classList.contains('modo-user');
   const esEditor       = document.body.classList.contains('modo-editor');
-  const esVistaAcotada = document.body.classList.contains('modo-vista-acotada'); // especial/wh/is/mi/bc
+  const esVistaAcotada = document.body.classList.contains('modo-vista-acotada'); // patricio/wh/is/mi/bc
   const debeBloquear = esMesPasado || esLector || esUser || esEditor || esVistaAcotada;
 
   // Notas (data-rich): excepción explícita — siguen bloqueadas para
@@ -6219,14 +6164,9 @@ function actualizarEditabilidadGlobal() {
   const mesCerradoParaDesglose = esMesPasado && !esMesAnteriorAbierto(periodoAnio, periodoMes);
   const debeBloquearDesglose = mesCerradoParaDesglose || esLector || esUser || esEditor || esVistaAcotada;
 
-  // Saldos (campo empieza con "saldo"): excepción explícita — el rol
-  // "especial" sí puede dar de alta/editar/borrar cuentas en el tab
-  // Saldos (Unveil, NMH Baja Sur y Warehouse Rentals). El resto de
-  // roles de vista acotada (wh/is/mi/bc/patricio) y lector/user/editor
-  // se quedan igual de bloqueados que antes; mes pasado también sigue
-  // bloqueando, igual que el resto del sistema.
-  const esEspecial = sesionUsuario && sesionUsuario.rol === 'especial';
-  const debeBloquearSaldos = esMesPasado || esLector || esUser || esEditor || (esVistaAcotada && !esEspecial);
+  // Saldos (campo empieza con "saldo"): bloqueados para todos los roles
+  // de solo lectura y para meses pasados, igual que el resto del sistema.
+  const debeBloquearSaldos = esMesPasado || esLector || esUser || esEditor || esVistaAcotada;
 
   document.querySelectorAll('[data-field][contenteditable]').forEach(el => {
     const campo = el.dataset.field || '';
@@ -7276,7 +7216,7 @@ function crearImprevistoRow(id, monto, desc) {
     // disparara por cualquier otro medio.
     const anioHoy = HOY.getFullYear();
     const mesHoy  = HOY.getMonth() + 1;
-    const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+    const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
     if (esMesPasado) return;
 
     actualizarTotalImprevistos(); // refrescar el total en vivo mientras se teclea
@@ -7294,7 +7234,7 @@ function crearImprevistoRow(id, monto, desc) {
   descEl.addEventListener('input', () => {
     const anioHoy = HOY.getFullYear();
     const mesHoy  = HOY.getMonth() + 1;
-    const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+    const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
     if (esMesPasado) return;
 
     clearTimeout(saveTimers['imprevisto_' + id + '_desc']);
@@ -7354,7 +7294,7 @@ async function agregarImprevistoRow() {
   // seguridad de datos, por si se disparara el click por otro medio.
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   if (esMesPasado) return;
 
   const id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -7381,7 +7321,7 @@ async function quitarImprevistoRow(id) {
   // Mismo bloqueo estructural que agregarImprevistoRow().
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   if (esMesPasado) return;
 
   const el = document.querySelector(`.imprevisto-row[data-imprevisto-id="${id}"]`);
@@ -7438,7 +7378,7 @@ function crearTraspasoRow(id, monto, desc) {
     // disparara por cualquier otro medio.
     const anioHoy = HOY.getFullYear();
     const mesHoy  = HOY.getMonth() + 1;
-    const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+    const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
     if (esMesPasado) return;
 
     actualizarTotalTraspasos(); // refrescar el total en vivo mientras se teclea
@@ -7456,7 +7396,7 @@ function crearTraspasoRow(id, monto, desc) {
   descEl.addEventListener('input', () => {
     const anioHoy = HOY.getFullYear();
     const mesHoy  = HOY.getMonth() + 1;
-    const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+    const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
     if (esMesPasado) return;
 
     clearTimeout(saveTimers['traspaso_' + id + '_desc']);
@@ -7516,7 +7456,7 @@ async function agregarTraspasoRow() {
   // seguridad de datos, por si se disparara el click por otro medio.
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   if (esMesPasado) return;
 
   const id = 'tc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -7543,7 +7483,7 @@ async function quitarTraspasoRow(id) {
   // Mismo bloqueo estructural que agregarTraspasoRow().
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   if (esMesPasado) return;
 
   const el = document.querySelector(`.traspaso-row[data-traspaso-id="${id}"]`);
@@ -8105,7 +8045,9 @@ function sincronizarCamposDesdeDesglose() {
   // estos campos directo de la base) SOLO si es el mes real en curso,
   // el rol puede escribir, y el valor cambió — así ver un mes pasado o
   // futuro nunca escribe nada. Con pausa, para no guardar en cada tecla.
-  if (!mesPermiteEscrituraAuto() || !puedeEscribirBalance()) return;
+  // Superadmin en un mes cerrado: solo guarda si acaba de editar algo.
+  const puedeGuardarDerivados = mesPermiteEscrituraAuto() || (esSuperadmin() && edicionManualReciente());
+  if (!puedeGuardarDerivados || !puedeEscribirBalance()) return;
   const empresa = empresaActual, anio = periodoAnio, mes = periodoMes;
   clearTimeout(saveTimers['derivados_desglose']);
   saveTimers['derivados_desglose'] = setTimeout(async () => {
@@ -8306,11 +8248,9 @@ function recalcularSaldoFila(fila) {
 async function onEditSelectMoneda(id, fila) {
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   if (esMesPasado) return;
-  // Misma excepción que onEdit(): "especial" sí puede guardar Saldos.
-  const esEspecialMoneda = sesionUsuario && sesionUsuario.rol === 'especial';
-  if (sesionUsuario && esRolSoloLectura(sesionUsuario.rol) && !esEspecialMoneda) return;
+  if (sesionUsuario && esRolSoloLectura(sesionUsuario.rol)) return;
 
   recalcularSaldoFila(fila);
   const sel = fila.querySelector('.saldos-col-moneda');
@@ -8514,12 +8454,12 @@ async function agregarSaldoFila() {
   // BLOQUEO ESTRUCTURAL para meses pasados — mismo criterio que
   // agregarImprevistoRow()/agregarTraspasoRow(). El botón "+" ya está
   // oculto por CSS en modo-historico/modo-lector/modo-user (y en el
-  // resto de vista-acotada, excepto modo-especial); este corte es la
+  // resto de vista-acotada); este corte es la
   // capa de seguridad de datos, por si el click se disparara por otro
   // medio.
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   if (esMesPasado) return;
 
   const id = 'sd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -8538,7 +8478,7 @@ async function quitarSaldoFila(id) {
   // Mismo bloqueo estructural que agregarSaldoFila().
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   if (esMesPasado) return;
 
   const el = document.querySelector(`.saldos-fila[data-saldo-id="${id}"]`);
@@ -8800,7 +8740,7 @@ async function cargarVistaGeneral() {
   const body = document.getElementById('dashGeneralBody');
   body.innerHTML = '<div class="dash-loading">Cargando…</div>';
 
-  // Los roles de "vista acotada" (especial/wh/is/mi) solo deben ver, en
+  // Los roles de "vista acotada" (patricio/wh/is/mi) solo deben ver, en
   // el dashboard, la(s) empresa(s) que les corresponde según
   // EMPRESAS_PERMITIDAS_POR_ROL (ver aplicarRol()).
   const permitidasRolDash = (sesionUsuario && EMPRESAS_PERMITIDAS_POR_ROL[sesionUsuario.rol]) || null;
@@ -9088,7 +9028,7 @@ async function cambiarEmpresa(empresa_id) {
   // Los meses futuros no aparecen en el selector, así que no se contemplan.
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
 
   if (esMesPasado) {
     document.body.classList.add('modo-historico');
@@ -9248,7 +9188,7 @@ function onEdit(campo) {
   // de bloqueado que antes.
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   const elCampo    = document.querySelector(`[data-field="${campo}"]`);
   const esNotaRica = !!(elCampo && elCampo.hasAttribute('data-rich'));
   if (esMesPasado && !esNotaRica) return;
@@ -9258,15 +9198,7 @@ function onEdit(campo) {
   // este corte garantiza que incluso si el evento 'input' se disparara
   // por algún medio alternativo (teclado, devtools, script externo),
   // nunca llegue a guardar nada en Supabase.
-  //
-  // Excepción explícita: campos de Saldos (saldo_*/saldos_*) sí se
-  // guardan para el rol "especial" — igual que con Notas más arriba, es
-  // la misma excepción reflejada aquí (ver actualizarEditabilidadGlobal
-  // / debeBloquearSaldos, y las políticas RLS de balance_diario). El
-  // resto de roles de solo lectura sigue exactamente igual de bloqueado.
-  const esCampoSaldo = campo.indexOf('saldo') === 0;
-  const esEspecial    = sesionUsuario && sesionUsuario.rol === 'especial';
-  if (sesionUsuario && esRolSoloLectura(sesionUsuario.rol) && !(esEspecial && esCampoSaldo)) return;
+  if (sesionUsuario && esRolSoloLectura(sesionUsuario.rol)) return;
 
   // Defensa adicional: en Warehouse Rentals, "Cobrado" es un campo
   // derivado (suma de vendedores) y no debe guardarse como si fuera un
@@ -9668,7 +9600,7 @@ async function renderHistPanel(anio, mes) {
   panel.innerHTML = '<p class="hist-loading">Cargando datos…</p>';
 
   // Mismo criterio que en cargarVistaGeneral(): los roles de vista
-  // acotada (especial/wh/is/mi) solo deben ver, en el Histórico del
+  // acotada (patricio/wh/is/mi) solo deben ver, en el Histórico del
   // dashboard, la(s) empresa(s) que les corresponde.
   const permitidasRolHist = (sesionUsuario && EMPRESAS_PERMITIDAS_POR_ROL[sesionUsuario.rol]) || null;
   const empIds = Object.keys(EMPRESAS)
@@ -10236,7 +10168,7 @@ function esMesAnteriorAbierto(anio, mes) {
 function mesDesgloseEditable() {
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   return !esMesPasado || esMesAnteriorAbierto(periodoAnio, periodoMes);
 }
 
@@ -10260,6 +10192,7 @@ function mostrarAvisoVentanaMesAnterior() {
     if (typeof sesionUsuario === 'undefined' || !sesionUsuario) return;
     if (empresaActual === 'grupo_idirin') return;                       // en Grupo solo se consulta
     if (HOY.getDate() > DIAS_VENTANA_MES_ANTERIOR) return;               // fuera de la ventana
+    if (esSuperadmin()) return;                                         // sin ventana: no aplica
     if (!puedeEscribirBalance() || document.body.classList.contains('modo-patricio')) return;
     if (document.getElementById('avisoVentana')) return;
 
@@ -11542,7 +11475,7 @@ function renderWHVendedores(datos) {
   // de guardado sigan existiendo en el DOM.
   const anioHoy = HOY.getFullYear();
   const mesHoy  = HOY.getMonth() + 1;
-  const esMesPasado = periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+  const esMesPasado = (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
 
   // Un mes pasado cuenta como "cerrado" aquí salvo que sea el mes
   // anterior dentro de su ventana de 5 días (ahí el Cobrado por vendedor
@@ -13542,7 +13475,7 @@ function crearGastoRow(tipo, id, concepto, monto, categoria) {
   // Bloqueo estructural helper
   function esMesPasadoAhora() {
     const anioHoy = HOY.getFullYear(), mesHoy = HOY.getMonth() + 1;
-    return periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy);
+    return (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin();
   }
 
   // Select categoría
@@ -13676,7 +13609,7 @@ function toggleGastosSec(tipo) {
 // Agregar nuevo gasto
 async function agregarGastoRow(tipo) {
   const anioHoy = HOY.getFullYear(), mesHoy = HOY.getMonth() + 1;
-  if (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) return;
+  if ((periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin()) return;
 
   const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const campoIds = tipo === 'pagado' ? 'gasto_pagado_ids' : 'gasto_porpagar_ids';
@@ -13711,7 +13644,7 @@ async function agregarGastoRow(tipo) {
 // Quitar gasto
 async function quitarGastoRow(tipo, id) {
   const anioHoy = HOY.getFullYear(), mesHoy = HOY.getMonth() + 1;
-  if (periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) return;
+  if ((periodoAnio < anioHoy || (periodoAnio === anioHoy && periodoMes < mesHoy)) && !esSuperadmin()) return;
 
   const el = document.querySelector(`.gasto-row[data-gasto-id="${id}"][data-gasto-tipo="${tipo}"]`);
   if (el) el.remove();
