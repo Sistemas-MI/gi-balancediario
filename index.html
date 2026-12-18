@@ -5728,6 +5728,7 @@ const DEFAULTS = {
   wh_vend_regina_m:    '',
   wh_vend_jaqueline_v: '',
   wh_vend_fernando_c:  '',
+  wh_vend_no_identificado: '',
   // Histórico — Juan, Nicole y Sin vendedor. También vacíos: solo deben
   // mostrarse en los meses donde Supabase tenga un monto real guardado
   // (Ene-Abr/May 2026); en cualquier otro mes deben valer 0 y ocultarse.
@@ -7841,7 +7842,7 @@ function elegirVendedorCobro(btn) {
     const sel = document.createElement('select');
     sel.className = 'desglose-vend-sel';
     sel.title = '¿Quién lo cobró? Se suma a su Cobrado';
-    const activos = WH_VENDEDORES.filter(v => !vendedorEsHistorico(v));
+    const activos = vendedoresActivosWH();
     sel.innerHTML = '<option value="" selected disabled>¿Quién lo cobró?</option>'
       + activos.map(v => `<option value="${v.key}">${escapeHTML(v.nombre)}</option>`).join('')
       + '<option value="__ya__">Ya lo capturé en el vendedor</option>';
@@ -10137,6 +10138,12 @@ const WH_VENDEDORES = [
   // no cuenta como vendedor activo (ver vendedorEsHistorico). Sus meses
   // anteriores (marzo–julio con montos) quedan exactamente como estaban.
   { key: 'fernando_c',  nombre: 'Fernando C',  iniciales: 'FC', color: 'color-4', baja: { anio: 2026, mes: 10 } },
+  // "No identificado": no es un vendedor. Es una tarjeta extra para
+  // capturar dinero que cayó pero no se sabe de qué vendedora es. SÍ suma
+  // al Total cobrado / Cobrado de la empresa, pero NO cuenta como
+  // vendedor activo (no entra en "Su meta", en el reparto de metas ni en
+  // los "÷ N vendedores") — ver vendedoresActivosWH().
+  { key: 'no_identificado', nombre: 'No identificado', iniciales: '?', color: 'color-sv', sinVendedor: true },
   // Histórico (ya no venden, solo aparecen en meses pasados con monto
   // propio — Ene/Feb/Mar/Abr 2026 — y siempre de solo lectura, nunca
   // editables aunque el mes esté "abierto")
@@ -10275,6 +10282,11 @@ function mostrarAvisoVentanaMesAnterior() {
 // Sí si siempre lo fue (historico: true), o si ya llegó su fecha de baja
 // (baja: { anio, mes }, ej. Fernando C desde octubre 2026). Antes de esa
 // fecha sigue siendo un vendedor activo normal.
+// Vendedores que SÍ cuentan para metas, cuotas y reparto: activos (no
+// histórico/baja) y que sean vendedores de verdad (no "No identificado").
+function vendedoresActivosWH() {
+  return WH_VENDEDORES.filter(v => !vendedorEsHistorico(v) && !v.sinVendedor);
+}
 function vendedorEsHistorico(v) {
   if (v.historico) return true;
   if (!v.baja) return false;
@@ -11535,7 +11547,7 @@ function renderWHVendedores(datos) {
       <div class="wh-v-iniciales ${v.color}">${v.iniciales}</div>
       <div class="wh-v-info">
         <div class="wh-v-nombre">${escapeHTML(v.nombre)}</div>
-        <div class="wh-v-label">${vendedorEsHistorico(v) ? 'Histórico' : `Vendedor<span class="wh-v-cuota"> · <span class="wh-v-cuota-lbl">Su meta</span> <span class="wh-v-cuota-val">$0.00</span></span>`}</div>
+        <div class="wh-v-label">${vendedorEsHistorico(v) ? 'Histórico' : v.sinVendedor ? 'Sin asignar' : `Vendedor<span class="wh-v-cuota"> · <span class="wh-v-cuota-lbl">Su meta</span> <span class="wh-v-cuota-val">$0.00</span></span>`}</div>
       </div>
       <div class="wh-v-monto-wrap">
         ${montoHTML}
@@ -11622,7 +11634,7 @@ function renderWHVendedores(datos) {
 function actualizarCuotasWHVendedores() {
   const grid = document.getElementById('whVendedoresGrid');
   if (!grid) return;
-  const activos = WH_VENDEDORES.filter(v => !vendedorEsHistorico(v));
+  const activos = vendedoresActivosWH();
   const metaEl = document.getElementById(modoVentas ? 'ventaObjetivoValor' : 'metaValor');
   const meta = metaEl ? parseMXN(metaEl.textContent) : 0;
   const cuota = activos.length > 0 ? meta / activos.length : 0;
@@ -11661,7 +11673,7 @@ function renderWHPorConseguir() {
   // (Regina G, Regina M, Jaqueline V, Fernando C). Juan, Nicole y "Sin
   // vendedor" son histórico de meses ya cerrados — no tiene sentido
   // repartirles meta futura, así que se excluyen de este cálculo.
-  const activos = WH_VENDEDORES.filter(v => !vendedorEsHistorico(v));
+  const activos = vendedoresActivosWH();
 
   // CORRECCIÓN: el total de esta tarjeta ANTES se leía de "Por
   // conseguir" / "Diferencia" (Meta − Cobrado − Por cobrar, a nivel
@@ -11776,7 +11788,7 @@ function renderWHPresupuesto() {
   card.style.display = '';
   if (faltaCard) faltaCard.style.display = '';
 
-  const activos = WH_VENDEDORES.filter(v => !vendedorEsHistorico(v));
+  const activos = vendedoresActivosWH();
 
   // Se lee directo del campo en pantalla (igual que "meta" en
   // renderWHPorConseguir), NO de datosActuales — ese objeto es una foto
@@ -11808,7 +11820,8 @@ function renderWHPresupuesto() {
   // Chip de % junto al monto: cuánto representan los ingresos de los
   // vendedores (activos) contra este mismo Presupuesto — mismos 4
   // tonos que ya usa el % de avance de cada vendedor en la lista.
-  const totalCobradoActivos = activos.reduce((s, v) => s + cobradoDe(v.key), 0);
+  // (+ lo "No identificado", que también es dinero cobrado del mes)
+  const totalCobradoActivos = activos.reduce((s, v) => s + cobradoDe(v.key), 0) + cobradoDe('no_identificado');
   const pctPresupuesto = presupuestoTotal > 0 ? Math.round(totalCobradoActivos / presupuestoTotal * 100) : 0;
   const pctMontoEl = document.getElementById('whPresupuestoMontoPct');
   if (pctMontoEl) {
