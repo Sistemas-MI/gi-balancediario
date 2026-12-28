@@ -6359,6 +6359,13 @@ async function propagarDesglosePendientes(empresa_id, mapaActual) {
   let idsActuales = [];
   try { if (mapaActual['desglose_ids']) idsActuales = JSON.parse(mapaActual['desglose_ids']); } catch(e) { idsActuales = []; }
 
+  // Renglones que se quitaron a propósito en ESTE mes (aunque sigan
+  // pendientes en el mes anterior): no se vuelven a arrastrar. El mes
+  // anterior queda intacto como estaba; solo este mes "recuerda" que ya
+  // no existe ese pendiente.
+  let idsBorrados = [];
+  try { if (mapaActual['desglose_borrados']) idsBorrados = JSON.parse(mapaActual['desglose_borrados']); } catch(e) { idsBorrados = []; }
+
   const filasNuevas = [];
   let huboCambios = false;
 
@@ -6366,6 +6373,7 @@ async function propagarDesglosePendientes(empresa_id, mapaActual) {
     const yaPagado = prevMapa[`desglose_${id}_pagado`] === 'true';
     if (yaPagado) return;                    // ya se pagó en el mes anterior: no se arrastra
     if (idsActuales.includes(id)) return;     // ya está en el mes actual: no se duplica ni se pisa
+    if (idsBorrados.includes(id)) return;     // se quitó a propósito en este mes: no regresa
 
     const desc  = prevMapa[`desglose_${id}_desc`]  || '';
     const monto = prevMapa[`desglose_${id}_monto`] || '$0';
@@ -8131,6 +8139,18 @@ async function quitarDesgloseRow(id) {
   document.querySelectorAll(`.desglose-row[data-desglose-id="${id}"]`).forEach(el => el.remove());
   desgloseIds = desgloseIds.filter(x => x !== id);
   await guardarCampo(empresaActual, 'desglose_ids', JSON.stringify(desgloseIds));
+  // Se anota que este renglón se quitó A PROPÓSITO en este mes, para que
+  // el arrastre de pendientes del mes anterior no lo vuelva a copiar al
+  // recargar (el mes anterior no se toca: conserva su historial).
+  try {
+    let borrados = [];
+    try { borrados = JSON.parse(datosActuales['desglose_borrados'] || '[]'); } catch (e) { borrados = []; }
+    if (!borrados.includes(id)) {
+      borrados.push(id);
+      datosActuales['desglose_borrados'] = JSON.stringify(borrados);
+      await guardarCampo(empresaActual, 'desglose_borrados', datosActuales['desglose_borrados']);
+    }
+  } catch (e) { console.error('quitarDesgloseRow borrados:', e); }
   DESGLOSE_SUFIJOS.forEach(suf => {
     const vacio = document.getElementById('desgloseVacio' + suf);
     if (vacio) vacio.style.display = desgloseIds.length ? 'none' : '';
